@@ -1,12 +1,13 @@
-export default function authHeaderBlog() {
-    const user = JSON.parse(localStorage.getItem('user'));
+import AuthService from "./auth.service";
 
-    if (user && user.accessToken) {
-      return {
-        Authorization: 'Bearer ' + user.accessToken,
-        'Access-Control-Allow-Origin' : '*',
-        'Content-Type': 'multipart/form-data'};
-    } else {
-      return {};
-    }
+export default function authHeaderBlog() {
+  const user = AuthService.getCurrentUser();
+
+  if (user?.accessToken) {
+    return {
+      Authorization: `Bearer ${user.accessToken}`,
+      "Content-Type": "multipart/form-data"
+    };
   }
+  return {};
+}

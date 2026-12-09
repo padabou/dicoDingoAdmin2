@@ -17,6 +17,12 @@ const Login = () => {
   const [snackbarOpen, setSnackbarOpen] = useState(false);
   const [snackbarMessage, setSnackbarMessage] = useState("");
 
+  useEffect(() => {
+    if (AuthService.isAuthenticated()) {
+      navigate("/home", { replace: true });
+    }
+  }, [navigate]);
+
     const handleCloseSnackbar = (event, reason) => {
         if (reason === 'clickaway') {
             return;
@@ -47,28 +53,27 @@ const Login = () => {
     };
 
   useEffect(() => {
-    if (authDone) {
-      UserService.getUserInfo().then(
-        (response) => {
-          localStorage.setItem('userUsername', response.data?.username);
-          //localStorage.setItem('userEmail', response.data?.email);
-          localStorage.setItem('userType', response.data?.type);
-          navigate("/home");
-          window.location.reload();
+    if (!authDone) {
+      return;
+    }
+    UserService.getUserInfo().then(
+      (response) => {
+        localStorage.setItem("userUsername", response.data?.username || "");
+        localStorage.setItem("userType", response.data?.type || "");
+        navigate("/home", { replace: true });
       },
       (error) => {
+        AuthService.logout();
         const resMessage =
-          (error.response &&
-            error.response.data &&
-            error.response.data.message) ||
+          (error.response && error.response.data && error.response.data.message) ||
           error.message ||
           error.toString();
-
-          setSnackbarMessage(`Login error : ${resMessage}.`);
-          setSnackbarOpen(true);
-      })
-    }
-  },[authDone, navigate])
+        setAuthDone(false);
+        setSnackbarMessage(`Login error : ${resMessage}.`);
+        setSnackbarOpen(true);
+      }
+    );
+  }, [authDone, navigate]);
 
   const [state, formAction] = useActionState(handleLogin, {});
   const { pending } = useFormStatus();

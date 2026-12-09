@@ -1,35 +1,40 @@
 import axios from "axios";
+import AuthService from "../services/auth.service.js";
 
-// Create the axios instance
 export const axiosInstanceSecure = axios.create({
-  baseURL: import.meta.env.VITE_APP_BACKEND_BASE_URL,
+  baseURL: import.meta.env.VITE_APP_BACKEND_BASE_URL
 });
 
+let responseInterceptorId = null;
+
+function isLoginPath() {
+  const path = window.location.pathname || "";
+  return path === "/login" || path.endsWith("/login");
+}
+
 /**
- * This function sets up the axios interceptors.
- * It should be called once in the main entry point of the application (e.g., main.jsx or App.jsx).
- * @param {object} navigate - The navigate function from react-router-dom.
+ * Register the 401/403 response interceptor once.
+ * Call from a component under BrowserRouter (needs navigate).
  */
 const setupAxiosInterceptors = (navigate) => {
-  const resInterceptor = (response) => {
-    return response;
-  };
+  if (responseInterceptorId !== null) {
+    axiosInstanceSecure.interceptors.response.eject(responseInterceptorId);
+    responseInterceptorId = null;
+  }
 
-  const errInterceptor = (error) => {
-    // Check if the error is a 401 Unauthorized response
-    if (error.response && error.response.status === 401) {
-      // Redirect to the login page
-      // We use a simple window.location.replace here because this function
-      // is outside the React component tree. This is a clean way to handle
-      // a hard redirect on authentication failure.
-      navigate('/login');
+  responseInterceptorId = axiosInstanceSecure.interceptors.response.use(
+    (response) => response,
+    (error) => {
+      const status = error.response?.status;
+      if (status === 401 || status === 403) {
+        AuthService.clearSession();
+        if (!isLoginPath()) {
+          navigate("/login", { replace: true });
+        }
+      }
+      return Promise.reject(error);
     }
-
-    return Promise.reject(error);
-  };
-
-  // Add the response interceptor
-  axiosInstanceSecure.interceptors.response.use(resInterceptor, errInterceptor);
+  );
 };
 
 export { setupAxiosInterceptors };
