@@ -64,6 +64,8 @@ const Article = () => {
     setRefreshContent(response.data?.refreshContent || false);
     setRefreshMainPicture(response.data?.refreshMainPicture || false);
     setPictureLink(response.data?.picture || "");
+    setPicture(undefined);
+    setPreview(null);
     setCreatedAt(response.data?.createdAt || "");
     setPublicUrl(response.data?.url || "");
     response.data?.tags?.forEach((tag) => {
@@ -90,6 +92,21 @@ const Article = () => {
       }
     }); */
   }, [id]);
+
+  const pictureBaseUrl = (import.meta.env.VITE_APP_PICTURE_BASE_URL || "https://equidico.fr/static/image/").replace(
+    /\/?$/,
+    "/"
+  );
+
+  const resolvePictureSrc = (link) => {
+    if (!link) return null;
+    if (/^https?:\/\//i.test(link) || link.startsWith("data:")) {
+      return link;
+    }
+    return `${pictureBaseUrl}${String(link).replace(/^\//, "")}`;
+  };
+
+  const pictureThumbSrc = resolvePictureSrc(pictureLink);
 
   const scrollToBottom = () => {
     window.scrollTo(0, 999999); // Sans smooth pour tester
@@ -510,13 +527,16 @@ const Article = () => {
                   accept=".jpeg, .JPEG, .jpg, .JPG, .png, .PNG, .webp, .WEBP, .svg, .SVG, .heif, .HEIF, .avif, .AVIF"
               />
             </Button>
-            {preview && (
+            {(preview || pictureThumbSrc) && (
                 <Box
                     component="img"
-                    src={preview}
-                    alt="Preview"
+                    src={preview || pictureThumbSrc}
+                    alt={pictureAlt || title || "Miniature article"}
                     sx={{
+                      display: "block",
                       maxWidth: 300,
+                      maxHeight: 200,
+                      objectFit: "contain",
                       borderRadius: 2,
                       border: "1px solid #ccc",
                       mt: 2
