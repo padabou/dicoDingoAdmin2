@@ -17,15 +17,15 @@ help: ## print this message
 version:
 	@echo "$(IMAGE_NAME):$(IMAGE_VERSION) , git tag : $(GIT_TAG)"
 
-build-image: ## create the image
-	docker build --no-cache -t $(IMAGE_NAME):latest .
+build-image: ## create the image (layer cache enabled; use NO_CACHE=1 to force rebuild)
+	docker build $(if $(NO_CACHE),--no-cache,) -t $(IMAGE_NAME):latest .
 
 push: build ## build and push image
 	docker tag $(IMAGE_NAME):latest $(IMAGE_NAME):$(IMAGE_VERSION)
 	docker push $(IMAGE_NAME):$(IMAGE_VERSION)
 
 buildVersion: ## create the image with specified tag, run "make ARGS="1.0" buildVersion"
-	docker build --no-cache -t $(IMAGE_NAME):${ARGS} .
+	docker build $(if $(NO_CACHE),--no-cache,) -t $(IMAGE_NAME):${ARGS} .
 
 run: ## create a new container from the image
 	docker run -p 3000:3000 -d $(IMAGE_NAME):latest

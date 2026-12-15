@@ -1,8 +1,6 @@
 import PropTypes from 'prop-types';
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import UserService from "../../../services/user.service";
-import EventBus from "../../../common/EventBus";
 // @mui
 import { styled, alpha } from '@mui/material/styles';
 import { Box, Link, Button, Drawer, Typography, Avatar, Stack } from '@mui/material';
@@ -82,7 +80,7 @@ export default function Nav({ openNav, onCloseNav }) {
               </Typography>
 
               <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-                ADMIN
+                {user.type || 'ADMIN'}
               </Typography>
             </Box>
           </StyledAccount>

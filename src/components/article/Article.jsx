@@ -5,10 +5,11 @@ import ArticleService from "../../services/article.service";
 import Iconify from "../../designComponents/iconify";
 import {z} from "zod";
 import {SitemapDate} from "../../designComponents/sitemap-date/index.js";
-import {Box, Button, Fade} from "@mui/material";
+import {Alert, Box, Button, Chip, Fade, Stack} from "@mui/material";
 import VisuallyHiddenInput from "../../designComponents/material/index.js";
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp";
+import ExportService from "../../services/export.service.js";
 
 
 const Article = () => {
@@ -33,8 +34,10 @@ const Article = () => {
   const [lang, setLang] = useState("");
   const [intro, setIntro] = useState("");
   const [conclusion, setConclusion] = useState("");
-  const [loading, setLoading] = useState("");
+  const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
+  const [saveOk, setSaveOk] = useState(null);
+  const [cacheRevalidated, setCacheRevalidated] = useState(null);
   const [tags, setTags] = useState([]);
   const [picture, setPicture] = useState();
   const [pictureLink, setPictureLink] = useState("");
@@ -319,8 +322,10 @@ const Article = () => {
     }
 
     setMessage("");
+    setSaveOk(null);
+    setCacheRevalidated(null);
     setLoading(true);
-    formData.append("picture", pictureLink);
+    formData.append("picture", pictureLink || "");
     try {
       formData.append("sitemapDateAdd", dateToSitemap.format('YYYY-MM-DD'));
     } catch (e) {
@@ -328,10 +333,10 @@ const Article = () => {
       formData.append("sitemapDateAdd", dateToSitemap);
     }
 
-    /*  if (picture) {
-        formData.append("picture", picture, picture.name);
-      }
-*/
+    if (picture) {
+      formData.append("pictureFile", picture, picture.name);
+    }
+
       serializeNestedJsonToFormData(formData, content);
 
       const arrayTags = Array.from(myTags, ([name, value]) => ({
@@ -349,11 +354,20 @@ const Article = () => {
       ArticleService.update(id, formData).then(
           (response) => {
             setLoading(false);
-            setMessage("Article " + title + " a été modifié");
+            setSaveOk(true);
+            setCacheRevalidated(response.data?.cacheRevalidated === true);
+            setMessage("Article " + title + " enregistré");
             fillSubmit(response);
           },
           (error) => {
-            setMessage(error);
+            setLoading(false);
+            setSaveOk(false);
+            setCacheRevalidated(null);
+            const detail =
+              error.response?.data?.message ||
+              error.message ||
+              error.toString();
+            setMessage("Erreur enregistrement : " + detail);
           }
       );
   }
@@ -429,8 +443,44 @@ const Article = () => {
             )}
             <span>Mise à jour</span>
           </button>
-          <a href={publicUrl} className="btn btn-primary btn-block" target={"_blank"}>Accéder à la page</a>
+          {publicUrl && (
+            <a href={publicUrl} className="btn btn-primary btn-block" target="_blank" rel="noreferrer">
+              Accéder à la page
+            </a>
+          )}
+          <button
+            className="btn btn-outline-secondary btn-block mx-2"
+            type="button"
+            disabled={!id || loading}
+            onClick={() => {
+              ExportService.exportById(id).catch((err) => {
+                setSaveOk(false);
+                setMessage("Export error " + (err.message || err));
+              });
+            }}
+          >
+            Exporter JSON
+          </button>
         </div>
+        {message && (
+          <Stack direction={{ xs: "column", sm: "row" }} spacing={1} alignItems="center" className="m-3">
+            <Alert severity={saveOk === false ? "error" : saveOk === true ? "success" : "info"} sx={{ flex: 1 }}>
+              {message}
+            </Alert>
+            {saveOk === true && (
+              <Chip
+                size="small"
+                color={cacheRevalidated ? "success" : "warning"}
+                label={cacheRevalidated ? "Cache invalidé" : "Cache : échec (page peut être stale)"}
+              />
+            )}
+            {saveOk === true && publicUrl && (
+              <Button component="a" href={publicUrl} target="_blank" rel="noreferrer" variant="outlined" size="small">
+                Voir live
+              </Button>
+            )}
+          </Stack>
+        )}
         <div className="row m-3">
           <div className="col-auto">
             <label htmlFor="title">Titre</label>
@@ -517,10 +567,9 @@ const Article = () => {
                 tabIndex={-1}
 
             >
-              Upload files
+              Upload image
               <VisuallyHiddenInput
                   type="file"
-                  name="pictureFile"
                   onChange={(e) => {
                     onChangePicture(e);
                   }}
@@ -932,14 +981,6 @@ const Article = () => {
             <span>Mise à jour</span>
           </button>
         </div>
-
-        {message && (
-            <div className="form-group">
-              <div className="alert alert-danger" role="alert">
-                {message}
-              </div>
-            </div>
-        )}
       </form>
     </>
   );

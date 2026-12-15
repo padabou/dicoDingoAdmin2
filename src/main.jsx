@@ -25,6 +25,7 @@ import AxiosAuthBridge from "./components/AxiosAuthBridge.jsx";
 import ThemeProvider from "./theme/index.jsx";
 import "bootstrap/dist/css/bootstrap.min.css";
 import Messages from "./components/contact/Messages.jsx";
+import Export from "./components/export/Export.jsx";
 
 createRoot(document.getElementById("root")).render(
   <BrowserRouter basename={import.meta.env.VITE_APP_BASENAME}>
@@ -42,6 +43,7 @@ createRoot(document.getElementById("root")).render(
               <Route path="/articles/:type" element={<Articles />} />
               <Route path="/articles" element={<Articles />} />
               <Route path="/messages" element={<Messages />} />
+              <Route path="/export" element={<Export />} />
               <Route path="/type/create" element={<TypeCreate />} />
               <Route path="/type/:id" element={<Type />} />
               <Route path="/types" element={<Types />} />

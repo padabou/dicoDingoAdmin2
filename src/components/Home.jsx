@@ -2,7 +2,6 @@ import {Container, Grid, Box} from "@mui/material";
 import Typography from "@mui/material/Typography";
 import AppWidgetSummary from "../designComponents/AppWidgetSummary.jsx";
 import {useEffect, useState, useCallback, useMemo} from "react";
-import EventBus from "../common/EventBus.js";
 import DashboardService from "../services/dashboard.service.js";
 import {useSearchParams} from "react-router-dom";
 import ArticleTable from "../designComponents/article/ArticleTable.jsx";
@@ -22,22 +21,15 @@ const Home = () => {
                 setData(response.data);
             },
             (error) => {
-                const _content =
-                    (error.response &&
-                        error.response.data &&
-                        error.response.data.message) ||
+                // 401/403 → login is handled by axiosInterceptor
+                const message =
+                    error.response?.data?.message ||
                     error.message ||
                     error.toString();
-
-                console.error(_content);
-
-                if (error.response && error.response.status === 401) {
-                    EventBus.dispatch("logout");
-                }
+                console.error(message);
             }
         );
     }, []);
-
     useEffect(() => {
         fetchData();
     }, [fetchData]);
@@ -114,23 +106,23 @@ const Home = () => {
 
             <Grid container spacing={3}>
                 <Grid item xs={12} sm={6} md={3} onClick={() => handleTileClick('messages')} sx={getGridStyle('messages')}>
-                    <AppWidgetSummary total={data?.contactMessagesCount} title="New Messages" color="info" icon={'ant-design:message-filled'}/>
+                    <AppWidgetSummary total={data?.contactMessagesCount ?? 0} title="New Messages" color="info" icon={'ant-design:message-filled'}/>
                 </Grid>
 
                 <Grid item xs={12} sm={6} md={3}>
-                    <AppWidgetSummary total={data?.articleCount} title="Total Articles" icon={'ant-design:android-filled'}/>
+                    <AppWidgetSummary total={data?.articleCount ?? 0} title="Total Articles" icon={'ant-design:android-filled'}/>
                 </Grid>
 
                 <Grid item xs={12} sm={6} md={3} onClick={() => handleTileClick('mostViewedArticles')} sx={getGridStyle('mostViewedArticles')}>
-                    <AppWidgetSummary total={data?.mostViewedArticles?.length} title="Top Articles" color="info" icon={'ant-design:fire-filled'}/>
+                    <AppWidgetSummary total={data?.mostViewedArticles?.length ?? 0} title="Top Articles" color="info" icon={'ant-design:fire-filled'}/>
                 </Grid>
 
                 <Grid item xs={12} sm={6} md={3} onClick={() => handleTileClick('refreshByIas')} sx={getGridStyle('refreshByIas')}>
-                    <AppWidgetSummary total={data?.refreshByIaCount} title="Refresh By IA" color="warning" icon={'ant-design:robot-filled'}/>
+                    <AppWidgetSummary total={data?.refreshByIaCount ?? 0} title="Refresh By IA" color="warning" icon={'ant-design:robot-filled'}/>
                 </Grid>
 
                 <Grid item xs={12} sm={6} md={3} onClick={() => handleTileClick('refreshPictureByIas')} sx={getGridStyle('refreshPictureByIas')}>
-                    <AppWidgetSummary total={data?.refreshPictureByIaCount} title="Refresh Picture" color="error" icon={'ant-design:picture-filled'}/>
+                    <AppWidgetSummary total={data?.refreshPictureByIaCount ?? 0} title="Refresh Picture" color="error" icon={'ant-design:picture-filled'}/>
                 </Grid>
             </Grid>
 

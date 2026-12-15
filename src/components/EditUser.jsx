@@ -7,7 +7,6 @@ import UserService from "../services/user.service";
 const EditUser = () => {
 
   const form = useRef();
-  const checkBtn = useRef();
   const location = useLocation();
 
   const [id, setId] = useState(location.state.id);
@@ -66,24 +65,19 @@ const EditUser = () => {
     };
 
     setMessage("");
-    form.current.validateAll();
-
-    if (checkBtn.current.context._errors.length === 0) {
-      if(roles != null){
-        UserService.updateUser(data);
-      }
-      setMessage("Done");
-    } else {
+    if (roles != null) {
+      UserService.updateUser(data);
     }
+    setMessage("Done");
   };
 
   return (
     <>
-        <title>Utilisateur :</title>
-      <Form onSubmit={handleUpdate} ref={form}>
+      <title>Utilisateur :</title>
+      <form onSubmit={handleUpdate} ref={form}>
         <div className="form-group">
           <label htmlFor="firstName">Prénom</label>
-          <Input
+          <input
             type="text"
             value={firstName}
             className="form-control"
@@ -93,7 +87,7 @@ const EditUser = () => {
         </div>
         <div className="form-group">
           <label htmlFor="lastName">Nom</label>
-          <Input
+          <input
             type="text"
             value={lastName}
             className="form-control"
@@ -103,7 +97,7 @@ const EditUser = () => {
         </div>
         <div className="form-group">
           <label htmlFor="username">Username</label>
-          <Input
+          <input
             type="text"
             value={username}
             onChange={onChangeUsername}
@@ -127,7 +121,7 @@ const EditUser = () => {
           </FormGroup>
         </div>
         <div className="form-group">
-          <button className="btn btn-primary btn-block">
+          <button type="submit" className="btn btn-primary btn-block">
             <span>Mise à jour</span>
           </button>
         </div>
@@ -138,8 +132,7 @@ const EditUser = () => {
             </div>
           </div>
         )}
-        <CheckButton style={{ display: "none" }} ref={checkBtn} />
-      </Form>
+      </form>
     </>
   );
 };

@@ -44,10 +44,9 @@ const bulkCreate = (data) => {
   });
 };
 
-const deleteFrontDiscipline = (id) => {
-  return axiosInstanceSecure.delete(`${API_URL}${id}`, { headers: authHeader() })
-}
-
+const remove = (id) => {
+  return axiosInstanceSecure.delete(`${API_URL}/${id}`, { headers: authHeader() });
+};
 
 const ArticleService = {
   getAll,
@@ -55,7 +54,7 @@ const ArticleService = {
   update,
   create,
   bulkCreate,
-  deleteFrontDiscipline,
+  delete: remove,
   getBySlug,
   updatePartially,
 };

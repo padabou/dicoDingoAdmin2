@@ -3,11 +3,9 @@
 // @mui
 import PropTypes from 'prop-types';
 import { alpha, styled } from '@mui/material/styles';
-import {Card, CardActionArea, Typography} from '@mui/material';
+import { Box, Card, CardActionArea, Typography } from '@mui/material';
 import Iconify from "./iconify";
-import {Link} from "react-router-dom";
-// utils
-// components
+import { Link } from "react-router-dom";
 
 // ----------------------------------------------------------------------
 
@@ -28,25 +26,14 @@ AppWidgetSummary.propTypes = {
   color: PropTypes.string,
   icon: PropTypes.string,
   title: PropTypes.string.isRequired,
-  total: PropTypes.number.isRequired,
+  total: PropTypes.number,
+  link: PropTypes.string,
   sx: PropTypes.object,
 };
 
-export default function AppWidgetSummary({ title, total, icon, color = 'primary', sx, link, ...other }) {
-  return (
-    <Card
-      sx={{
-        py: 5,
-        px: 5,
-        boxShadow: 0,
-        textAlign: 'center',
-        color: (theme) => theme.palette[color].darker,
-        bgcolor: (theme) => theme.palette[color].lighter,
-        ...sx,
-      }}
-      {...other}
-    >
-    <CardActionArea component={Link} to={link}>
+export default function AppWidgetSummary({ title, total = 0, icon, color = 'primary', sx, link, ...other }) {
+  const body = (
+    <>
       <StyledIcon
         sx={{
           color: (theme) => theme.palette[color].dark,
@@ -63,10 +50,32 @@ export default function AppWidgetSummary({ title, total, icon, color = 'primary'
       <Typography variant="subtitle2" sx={{ opacity: 0.72 }}>
         {title}
       </Typography>
-        <Typography variant="subtitle2" sx={{ opacity: 0.92 }}>
+      <Typography variant="subtitle2" sx={{ opacity: 0.92 }}>
         {total}
       </Typography>
-    </CardActionArea>
+    </>
+  );
+
+  return (
+    <Card
+      sx={{
+        py: 5,
+        px: 5,
+        boxShadow: 0,
+        textAlign: 'center',
+        color: (theme) => theme.palette[color].darker,
+        bgcolor: (theme) => theme.palette[color].lighter,
+        ...sx,
+      }}
+      {...other}
+    >
+      {link ? (
+        <CardActionArea component={Link} to={link}>
+          {body}
+        </CardActionArea>
+      ) : (
+        <Box>{body}</Box>
+      )}
     </Card>
   );
 }

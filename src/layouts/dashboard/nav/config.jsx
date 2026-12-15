@@ -16,7 +16,7 @@ const navConfig = [
     {
         title: 'Home',
         path: '/home',
-        icon: icon('ic_lock'),
+        icon: icon('ic_analytics'),
     },
   {
     title: 'Articles',
@@ -31,7 +31,7 @@ const navConfig = [
   {
     title: 'Sitemap',
     path: '/sitemaps',
-    icon: icon('ic_lock'),
+    icon: icon('ic_cart'),
   },
   {
     title: 'Types',
@@ -44,19 +44,14 @@ const navConfig = [
     icon: icon('ic_notification_mail'),
   },
   {
+    title: 'Export',
+    path: '/export',
+    icon: icon('ic_blog'),
+  },
+  {
     title: 'Utilisateur',
     path: '/user',
     icon: icon('ic_user'),
-  },
-  {
-    title: 'Connexion',
-    path: '/login',
-    icon: icon('ic_lock'),
-  },
-  {
-    title: 'Not found',
-    path: '/404',
-    icon: icon('ic_disabled'),
   },
 ];
 

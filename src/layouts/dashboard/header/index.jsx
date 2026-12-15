@@ -4,12 +4,8 @@ import { styled } from '@mui/material/styles';
 import { Box, Stack, AppBar, Toolbar, IconButton } from '@mui/material';
 // utils
 import { bgBlur } from '../../../utils/cssStyles';
-// components
 //
-import Searchbar from './Searchbar.jsx';
 import AccountPopover from './AccountPopover.jsx';
-import LanguagePopover from './LanguagePopover.jsx';
-import NotificationsPopover from './NotificationsPopover.jsx';
 import Iconify from "../../../designComponents/iconify";
 
 // ----------------------------------------------------------------------
@@ -57,7 +53,6 @@ export default function Header({ onOpenNav }) {
           <Iconify icon="eva:menu-2-fill" />
         </IconButton>
 
-        <Searchbar />
         <Box sx={{ flexGrow: 1 }} />
 
         <Stack
@@ -68,8 +63,6 @@ export default function Header({ onOpenNav }) {
             sm: 1,
           }}
         >
-          <LanguagePopover />
-          <NotificationsPopover />
           <AccountPopover />
         </Stack>
       </StyledToolbar>

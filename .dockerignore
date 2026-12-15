@@ -1,4 +1,16 @@
 node_modules
 dist
+.git
+.github
 .gitignore
-README.md
+.env
+.env.*
+*.md
+Dockerfile
+docker-compose.yml
+Makefile
+.vscode
+.idea
+*.log
+coverage
+.DS_Store

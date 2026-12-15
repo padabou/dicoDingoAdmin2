@@ -11,20 +11,21 @@ RUN npm ci  --legacy-peer-deps
 
 COPY . .
 
-# Variables de build pour Vite
+# Variables de build pour Vite (surchargeables en CI / docker build --build-arg)
 ARG VITE_APP_BACKEND_ADDRESS=https://equidico.fr/api
 ARG VITE_APP_BACKEND_BASE_URL=https://equidico.fr/api
+ARG VITE_APP_BASENAME=nimda
+ARG VITE_APP_PICTURE_BASE_URL=https://equidico.fr/static/image/
 ENV VITE_APP_BACKEND_ADDRESS=$VITE_APP_BACKEND_ADDRESS
 ENV VITE_APP_BACKEND_BASE_URL=$VITE_APP_BACKEND_BASE_URL
+ENV VITE_APP_BASENAME=$VITE_APP_BASENAME
+ENV VITE_APP_PICTURE_BASE_URL=$VITE_APP_PICTURE_BASE_URL
 
 RUN npm run build-production
 
 # --- Étape 2 : Production ---
 # Nginx stable en version Alpine pour la légèreté
 FROM nginx:1.27-alpine as prod
-
-# Bonne pratique : indiquer l'environnement
-ENV NODE_ENV=production
 
 # Suppression du contenu par défaut de nginx
 RUN rm -rf /usr/share/nginx/html/*
