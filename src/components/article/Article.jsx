@@ -461,6 +461,38 @@ const Article = () => {
           >
             Exporter JSON
           </button>
+          <button
+            className="btn btn-outline-secondary btn-block mx-2"
+            type="button"
+            disabled={!id || loading}
+            onClick={() => {
+              setMessage("");
+              setSaveOk(null);
+              setCacheRevalidated(null);
+              setLoading(true);
+              ArticleService.regenerateAnchors(id).then(
+                (response) => {
+                  setLoading(false);
+                  setSaveOk(true);
+                  setCacheRevalidated(response.data?.cacheRevalidated === true);
+                  setMessage("Anchors régénérés pour " + (response.data?.title || title));
+                  fillSubmit(response);
+                },
+                (error) => {
+                  setLoading(false);
+                  setSaveOk(false);
+                  setCacheRevalidated(null);
+                  const detail =
+                    error.response?.data?.message ||
+                    error.message ||
+                    error.toString();
+                  setMessage("Erreur régénération anchors : " + detail);
+                }
+              );
+            }}
+          >
+            Régénérer anchors
+          </button>
         </div>
         {message && (
           <Stack direction={{ xs: "column", sm: "row" }} spacing={1} alignItems="center" className="m-3">

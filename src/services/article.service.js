@@ -48,6 +48,12 @@ const remove = (id) => {
   return axiosInstanceSecure.delete(`${API_URL}/${id}`, { headers: authHeader() });
 };
 
+const regenerateAnchors = (id) => {
+  return axiosInstanceSecure.post(`${API_URL}/${id}/regenerate-anchors`, null, {
+    headers: authHeader(),
+  });
+};
+
 const ArticleService = {
   getAll,
   getById,
@@ -57,6 +63,7 @@ const ArticleService = {
   delete: remove,
   getBySlug,
   updatePartially,
+  regenerateAnchors,
 };
 
 export default ArticleService;
