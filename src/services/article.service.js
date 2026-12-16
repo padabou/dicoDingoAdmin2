@@ -54,6 +54,14 @@ const regenerateAnchors = (id) => {
   });
 };
 
+const regenerateAnchorsBulk = (type) => {
+  const params = type ? { type } : {};
+  return axiosInstanceSecure.post(`${API_URL}/regenerate-anchors`, null, {
+    headers: authHeader(),
+    params,
+  });
+};
+
 const ArticleService = {
   getAll,
   getById,
@@ -64,6 +72,7 @@ const ArticleService = {
   getBySlug,
   updatePartially,
   regenerateAnchors,
+  regenerateAnchorsBulk,
 };
 
 export default ArticleService;

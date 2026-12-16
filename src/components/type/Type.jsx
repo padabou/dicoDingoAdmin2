@@ -20,6 +20,7 @@ const Type = () => {
   const [loading, setLoading] = useState("");
   const [message, setMessage] = useState("");
   const [picture, setPicture] = useState("");
+  const [banner, setBanner] = useState("");
   const [slug, setSlug] = useState("");
 
   useEffect(() => {
@@ -32,6 +33,7 @@ const Type = () => {
           setMetaDescription(response.data?.metaDescription || "");
           setPictureAlt(response.data?.pictureAlt || "");
           setPicture(response.data?.picture || "");
+          setBanner(response.data?.banner || "");
           setTitleBreadcrumb(response.data?.titleBreadcrumb || "");
           setIntro(response.data?.intro || "");
           setEnabled(response.data?.enabled || false);
@@ -91,6 +93,7 @@ const Type = () => {
         setMetaDescription(response.data?.metaDescription || "");
         setPictureAlt(response.data?.pictureAlt || "");
         setPicture(response.data?.picture || "");
+        setBanner(response.data?.banner || "");
         setTitleBreadcrumb(response.data?.titleBreadcrumb || "");
         setIntro(response.data?.intro || "");
         setEnabled(response.data?.enabled || false);
@@ -195,6 +198,7 @@ const Type = () => {
 
         <div className="row m-3">
           <h2>Image principale</h2>
+          <p className="text-muted col-12">Défaut pour les articles de la catégorie sans image.</p>
           <div className={'col-auto'}>
             <input
                 className="button-blog"
@@ -224,6 +228,29 @@ const Type = () => {
                 value={pictureAlt}
                 onChange={onChangePictureAlt}
                 placeholder={'Titre de l\'image'}
+            />
+          </div>
+        </div>
+
+        <div className="row m-3">
+          <h2>Bannière catégorie</h2>
+          <p className="text-muted col-12">En-tête de la page catégorie (optionnel). Sinon l’image principale est utilisée.</p>
+          <div className={'col-auto'}>
+            <input
+                className="button-blog"
+                name="bannerFile"
+                type="file"
+                accept=".jpeg, .JPEG, .jpg, .JPG, .png, .PNG, .webp, .WEBP, .svg, .SVG, .heif, .HEIF, .avif, .AVIF"
+            />
+          </div>
+          <div className={'col-auto'}>
+            <input
+                type="text"
+                className="form-control"
+                name="banner"
+                value={banner}
+                onChange={(e) => setBanner(e.target.value)}
+                placeholder={'Url de la bannière'}
             />
           </div>
         </div>

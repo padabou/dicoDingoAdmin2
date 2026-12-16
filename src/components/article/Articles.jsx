@@ -10,7 +10,9 @@ import {
     FormControl,
     InputLabel,
     Select,
-    MenuItem
+    MenuItem,
+    Alert,
+    Snackbar
 } from '@mui/material';
 import Iconify from "../../designComponents/iconify";
 import {useNavigate, useSearchParams} from "react-router-dom";
@@ -21,6 +23,9 @@ const Articles = () => {
     const [searchParams, setSearchParams] = useSearchParams();
     const [list, setList] = useState([]);
     const [types, setTypes] = useState([]);
+    const [bulkLoading, setBulkLoading] = useState(false);
+    const [bulkMessage, setBulkMessage] = useState("");
+    const [bulkOk, setBulkOk] = useState(null);
     
     // State is now managed in the parent component
     const [type, setType] = useState(searchParams.get('type') || '');
@@ -117,6 +122,38 @@ const Articles = () => {
         navigate("/article/createByList");
     };
 
+    const regenerateAnchorsBulk = () => {
+        const scopeLabel = type ? `type ${type}` : "TOUS les articles";
+        if (!window.confirm(`Régénérer les anchors pour ${scopeLabel} ?`)) {
+            return;
+        }
+        setBulkLoading(true);
+        setBulkMessage("");
+        setBulkOk(null);
+        ArticleService.regenerateAnchorsBulk(type || undefined).then(
+            (response) => {
+                setBulkLoading(false);
+                const updated = response.data?.updated ?? 0;
+                const cacheOk = response.data?.cacheRevalidated === true;
+                setBulkOk(true);
+                setBulkMessage(
+                    `${updated} article(s) mis à jour` +
+                    (cacheOk ? " — cache invalidé" : " — cache : échec ou skip")
+                );
+                fetchArticles();
+            },
+            (error) => {
+                setBulkLoading(false);
+                setBulkOk(false);
+                setBulkMessage(
+                    error.response?.data?.message ||
+                    error.message ||
+                    error.toString()
+                );
+            }
+        );
+    };
+
     return (
         <>
             <title> Articles </title>
@@ -126,8 +163,15 @@ const Articles = () => {
                     <Typography variant="h4" gutterBottom>
                         Articles
                     </Typography>
-                    <Stack direction="row" sx={{alignItems:"center", justifyContent:"space-between"}} width={400}>
-                        <Button variant="contained" onClick={createArticle} sx={{mr: 2}} startIcon={<Iconify icon="eva:plus-fill"/>}>
+                    <Stack direction="row" sx={{alignItems:"center", gap: 1}} flexWrap="wrap" justifyContent="flex-end">
+                        <Button
+                            variant="outlined"
+                            onClick={regenerateAnchorsBulk}
+                            disabled={bulkLoading}
+                        >
+                            {bulkLoading ? "Régénération…" : "Régénérer anchors"}
+                        </Button>
+                        <Button variant="contained" onClick={createArticle} startIcon={<Iconify icon="eva:plus-fill"/>}>
                             New Article
                         </Button>
                         <Button variant="contained" onClick={createArticles} startIcon={<Iconify icon="eva:plus-fill"/>}>
@@ -135,6 +179,21 @@ const Articles = () => {
                         </Button>
                     </Stack>
                 </Stack>
+
+                <Snackbar
+                    open={Boolean(bulkMessage)}
+                    autoHideDuration={8000}
+                    onClose={() => setBulkMessage("")}
+                    anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+                >
+                    <Alert
+                        onClose={() => setBulkMessage("")}
+                        severity={bulkOk === false ? "error" : "success"}
+                        sx={{ width: "100%" }}
+                    >
+                        {bulkMessage}
+                    </Alert>
+                </Snackbar>
 
                 <Box sx={{minWidth: 120, mb: 3}}>
                     <FormControl sx={{m: 1, minWidth: 480}}>
