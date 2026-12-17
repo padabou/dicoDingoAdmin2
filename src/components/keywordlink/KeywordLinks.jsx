@@ -281,6 +281,29 @@ const KeywordLinks = () => {
     );
   };
 
+  const runPurgeDisabled = () => {
+    if (
+      !window.confirm(
+        "Supprimer définitivement tous les keywords désactivés ? Irréversible (l’archive JSON reste disponible)."
+      )
+    ) {
+      return;
+    }
+    KeywordLinkService.purgeDisabled().then(
+      (response) => {
+        const r = response.data || {};
+        setSnackbarMessage(`Purge: ${r.deleted || 0} désactivé(s) supprimé(s)`);
+        setSnackbarOpen(true);
+        fetchList();
+      },
+      (error) => {
+        console.error(error);
+        setSnackbarMessage("Échec purge des désactivés");
+        setSnackbarOpen(true);
+      }
+    );
+  };
+
   const handleNofollowToggle = (row) => {
     const next = row.nofollow !== true;
     KeywordLinkService.patchNofollow(row.id, next).then(
@@ -331,6 +354,9 @@ const KeywordLinks = () => {
           <Stack direction="row" gap={1} flexWrap="wrap">
             <Button variant="outlined" color="warning" onClick={runEncyclopediaCleanup}>
               Cleanup encyclopédie
+            </Button>
+            <Button variant="outlined" color="error" onClick={runPurgeDisabled}>
+              Purger désactivés
             </Button>
             <Button variant="outlined" onClick={runSeed}>
               Seed JSON

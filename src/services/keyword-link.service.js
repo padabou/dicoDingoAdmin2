@@ -70,6 +70,12 @@ const applyEncyclopediaCleanup = () => {
   });
 };
 
+const purgeDisabled = () => {
+  return axiosInstanceSecure.post(`${API_URL}/purge-disabled`, null, {
+    headers: authHeader(),
+  });
+};
+
 const KeywordLinkService = {
   getAll,
   getById,
@@ -81,6 +87,7 @@ const KeywordLinkService = {
   importItems,
   seed,
   applyEncyclopediaCleanup,
+  purgeDisabled,
 };
 
 export default KeywordLinkService;
