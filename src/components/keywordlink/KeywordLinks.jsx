@@ -34,10 +34,11 @@ const TABLE_HEAD = [
   { id: "keyword", label: "Keyword", alignRight: false },
   { id: "url", label: "URL", alignRight: false },
   { id: "enabled", label: "Actif", alignRight: false },
+  { id: "nofollow", label: "Nofollow", alignRight: false },
   { id: "" },
 ];
 
-const emptyForm = { id: null, keyword: "", url: "", enabled: true };
+const emptyForm = { id: null, keyword: "", url: "", enabled: true, nofollow: false };
 
 const KeywordLinks = () => {
   const [list, setList] = useState([]);
@@ -107,6 +108,7 @@ const KeywordLinks = () => {
       keyword: row.keyword || "",
       url: row.url || "",
       enabled: row.enabled !== false,
+      nofollow: row.nofollow === true,
     });
     setFormOpen(true);
   };
@@ -116,6 +118,7 @@ const KeywordLinks = () => {
       keyword: form.keyword.trim(),
       url: form.url.trim(),
       enabled: form.enabled,
+      nofollow: form.nofollow,
     };
     const req = form.id
       ? KeywordLinkService.update(form.id, payload)
@@ -253,6 +256,47 @@ const KeywordLinks = () => {
     );
   };
 
+  const runEncyclopediaCleanup = () => {
+    if (
+      !window.confirm(
+        "Appliquer le cleanup encyclopédique ? Active race/robe du JSON keep, désactive les archived."
+      )
+    ) {
+      return;
+    }
+    KeywordLinkService.applyEncyclopediaCleanup().then(
+      (response) => {
+        const r = response.data || {};
+        setSnackbarMessage(
+          `Cleanup: +${r.created || 0} / ~${r.updated || 0} / skip ${r.skipped || 0}`
+        );
+        setSnackbarOpen(true);
+        fetchList();
+      },
+      (error) => {
+        console.error(error);
+        setSnackbarMessage("Échec cleanup encyclopédique");
+        setSnackbarOpen(true);
+      }
+    );
+  };
+
+  const handleNofollowToggle = (row) => {
+    const next = row.nofollow !== true;
+    KeywordLinkService.patchNofollow(row.id, next).then(
+      () => {
+        setSnackbarMessage(`${row.keyword}: nofollow ${next ? "ON" : "OFF"}`);
+        setSnackbarOpen(true);
+        fetchList();
+      },
+      (error) => {
+        console.error(error);
+        setSnackbarMessage("Échec toggle nofollow");
+        setSnackbarOpen(true);
+      }
+    );
+  };
+
   const snackbarAction = (
     <>
       {lastToggle && (
@@ -285,6 +329,9 @@ const KeywordLinks = () => {
             Liens keywords
           </Typography>
           <Stack direction="row" gap={1} flexWrap="wrap">
+            <Button variant="outlined" color="warning" onClick={runEncyclopediaCleanup}>
+              Cleanup encyclopédie
+            </Button>
             <Button variant="outlined" onClick={runSeed}>
               Seed JSON
             </Button>
@@ -369,6 +416,13 @@ const KeywordLinks = () => {
                             inputProps={{ "aria-label": `Activer ${row.keyword}` }}
                           />
                         </TableCell>
+                        <TableCell>
+                          <Switch
+                            checked={row.nofollow === true}
+                            onChange={() => handleNofollowToggle(row)}
+                            inputProps={{ "aria-label": `Nofollow ${row.keyword}` }}
+                          />
+                        </TableCell>
                         <TableCell align="right">
                           <IconButton onClick={() => openEdit(row)} aria-label="edit">
                             <Iconify icon="eva:edit-fill" />
@@ -388,7 +442,7 @@ const KeywordLinks = () => {
                     ))}
                   {sorted.length === 0 && (
                     <TableRow>
-                      <TableCell colSpan={5} align="center">
+                      <TableCell colSpan={6} align="center">
                         <Typography variant="body2" sx={{ py: 3 }}>
                           Aucun couple keyword / lien
                         </Typography>
@@ -438,6 +492,13 @@ const KeywordLinks = () => {
                 onChange={(e) => setForm({ ...form, enabled: e.target.checked })}
               />
               <Typography>Actif</Typography>
+            </Stack>
+            <Stack direction="row" alignItems="center" gap={1}>
+              <Switch
+                checked={form.nofollow}
+                onChange={(e) => setForm({ ...form, nofollow: e.target.checked })}
+              />
+              <Typography>Nofollow (recommandé pour liens externes)</Typography>
             </Stack>
           </Stack>
         </DialogContent>

@@ -36,6 +36,14 @@ const patchEnabled = (id, enabled) => {
   );
 };
 
+const patchNofollow = (id, nofollow) => {
+  return axiosInstanceSecure.patch(
+    `${API_URL}/${id}`,
+    { nofollow },
+    { headers: authHeader() }
+  );
+};
+
 const remove = (id) => {
   return axiosInstanceSecure.delete(`${API_URL}/${id}`, {
     headers: authHeader(),
@@ -56,15 +64,23 @@ const seed = () => {
   });
 };
 
+const applyEncyclopediaCleanup = () => {
+  return axiosInstanceSecure.post(`${API_URL}/apply-encyclopedia-cleanup`, null, {
+    headers: authHeader(),
+  });
+};
+
 const KeywordLinkService = {
   getAll,
   getById,
   create,
   update,
   patchEnabled,
+  patchNofollow,
   remove,
   importItems,
   seed,
+  applyEncyclopediaCleanup,
 };
 
 export default KeywordLinkService;
