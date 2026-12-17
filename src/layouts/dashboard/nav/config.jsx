@@ -39,6 +39,11 @@ const navConfig = [
     icon: icon('ic_horse'),
   },
   {
+    title: 'Liens keywords',
+    path: '/keyword-links',
+    icon: icon('ic_blog'),
+  },
+  {
     title: 'Message',
     path: '/messages',
     icon: icon('ic_notification_mail'),
