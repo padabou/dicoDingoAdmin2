@@ -6,8 +6,6 @@ import {
   Paper,
   Checkbox,
   TableRow,
-  Menu,
-  MenuItem,
   TableBody,
   TableCell,
   Typography,
@@ -75,7 +73,6 @@ const ArticleTable = ({
   page,
   onPageChange,
 }) => {
-  const [open, setOpen] = useState(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editId, setEditId] = useState(0);
   const [editLabel, setEditLabel] = useState("");
@@ -86,10 +83,6 @@ const ArticleTable = ({
   const [snackbarOpen, setSnackbarOpen] = useState(false);
   const [snackbarMessage, setSnackbarMessage] = useState("");
   const [lastToggle, setLastToggle] = useState(null);
-
-  const customBaseName = import.meta.env.VITE_APP_BASENAME
-    ? "/" + import.meta.env.VITE_APP_BASENAME
-    : "";
 
   const filteredItems = useMemo(() => {
     return applySortFilter(
@@ -103,14 +96,10 @@ const ArticleTable = ({
 
   const isNotFound = !filteredItems.length && !!filterName;
 
-  const handleOpenMenu = (event, id, slug, label) => {
+  const openDeleteDialog = (id, label) => {
     setEditId(id);
     setEditLabel(label);
-    setOpen(event.currentTarget);
-  };
-
-  const handleCloseMenu = () => {
-    setOpen(null);
+    setDialogOpen(true);
   };
 
   const handleRequestSort = (event, property) => {
@@ -163,7 +152,6 @@ const ArticleTable = ({
       setSnackbarMessage(`Article ${editLabel} deleted.`);
       setSnackbarOpen(true);
     });
-    setOpen(false);
     setDialogOpen(false);
   };
 
@@ -395,13 +383,18 @@ const ArticleTable = ({
                         <TableCell align="left">{createdAt}</TableCell>
                         <TableCell align="right">
                           <IconButton
-                            size="large"
-                            color="inherit"
-                            onClick={(event) =>
-                              handleOpenMenu(event, id, slug, title)
-                            }
+                            component={RouterLink}
+                            to={`/article/${id}`}
+                            aria-label="edit"
                           >
-                            <Iconify icon={"eva:more-vertical-fill"} />
+                            <Iconify icon="eva:edit-fill" />
+                          </IconButton>
+                          <IconButton
+                            onClick={() => openDeleteDialog(id, title)}
+                            aria-label="delete"
+                            color="error"
+                          >
+                            <Iconify icon="eva:trash-2-outline" />
                           </IconButton>
                         </TableCell>
                       </TableRow>
@@ -435,49 +428,6 @@ const ArticleTable = ({
           </TableContainer>
         </Scrollbar>
       </Card>
-
-      <Menu
-        anchorEl={open}
-        open={Boolean(open)}
-        onClose={handleCloseMenu}
-        anchorOrigin={{ vertical: "top", horizontal: "left" }}
-        transformOrigin={{ vertical: "top", horizontal: "right" }}
-        slotProps={{
-          paper: {
-            sx: {
-              p: 1,
-              width: 140,
-              "& .MuiMenuItem-root": {
-                px: 1,
-                typography: "body2",
-                borderRadius: 0.75,
-                gap: 1.5,
-              },
-            },
-          },
-        }}
-      >
-        <MenuItem
-          sx={{ color: "primary.main" }}
-          component="a"
-          href={`${customBaseName}/article/${editId}`}
-          onClick={handleCloseMenu}
-        >
-          <Iconify icon={"eva:edit-fill"} />
-          Modifier
-        </MenuItem>
-
-        <MenuItem
-          sx={{ color: "error.main" }}
-          onClick={() => {
-            setDialogOpen(true);
-            handleCloseMenu();
-          }}
-        >
-          <Iconify icon={"eva:trash-2-outline"} />
-          Supprimer
-        </MenuItem>
-      </Menu>
 
       <Dialog open={dialogOpen} onClose={() => setDialogOpen(false)}>
         <DialogTitle>Supprimer ?</DialogTitle>

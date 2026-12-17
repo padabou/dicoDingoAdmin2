@@ -62,7 +62,7 @@ export const ArrayListToolbar = ({ numSelected, filterName, onFilterName, count,
       {numSelected > 0 ? (
         <Tooltip title="Delete">
           <IconButton>
-            <Iconify icon="eva:trash-2-fill" />
+            <Iconify icon="eva:trash-2-outline" />
           </IconButton>
         </Tooltip>
       ) : (

@@ -4,10 +4,8 @@ import {
     Card,
     Table,
     Paper,
-    Menu,
     Checkbox,
     TableRow,
-    MenuItem,
     TableBody,
     TableCell,
     Typography,
@@ -59,7 +57,6 @@ const applySortFilter = (array, comparator, query) => {
 }
 
 const MessagesTable = ({ messages, onMessageUpdate, filterName, onFilterName, page, onPageChange }) => {
-    const [open, setOpen] = useState(null);
     const [dialogOpen, setDialogOpen] = useState(false);
     const [viewDialogOpen, setViewDialogOpen] = useState(false);
     const [viewMessage, setViewMessage] = useState(null);
@@ -80,14 +77,10 @@ const MessagesTable = ({ messages, onMessageUpdate, filterName, onFilterName, pa
 
     const isNotFound = !filteredItems.length && !!filterName;
 
-    const handleOpenMenu = (event, id, label) => {
+    const openDeleteDialog = (id, label) => {
         setEditId(id);
         setEditLabel(label);
-        setOpen(event.currentTarget);
-    };
-
-    const handleCloseMenu = () => {
-        setOpen(null);
+        setDialogOpen(true);
     };
 
     const handleOpenViewDialog = (row) => {
@@ -146,7 +139,6 @@ const MessagesTable = ({ messages, onMessageUpdate, filterName, onFilterName, pa
             setSnackbarMessage(`Message ${editLabel} deleted.`);
             setSnackbarOpen(true);
         });
-        setOpen(false);
         setDialogOpen(false);
     };
 
@@ -217,8 +209,12 @@ const MessagesTable = ({ messages, onMessageUpdate, filterName, onFilterName, pa
                                             <TableCell align="left" sx={{maxWidth: 400, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap'}}>{message}</TableCell>
                                             <TableCell align="left">{createdAt}</TableCell>
                                             <TableCell align="right">
-                                                <IconButton size="large" color="inherit" onClick={(event) => handleOpenMenu(event, id, username)}>
-                                                    <Iconify icon={'eva:more-vertical-fill'}/>
+                                                <IconButton
+                                                    onClick={() => openDeleteDialog(id, username)}
+                                                    aria-label="delete"
+                                                    color="error"
+                                                >
+                                                    <Iconify icon="eva:trash-2-outline" />
                                                 </IconButton>
                                             </TableCell>
                                         </TableRow>
@@ -250,40 +246,6 @@ const MessagesTable = ({ messages, onMessageUpdate, filterName, onFilterName, pa
                     </TableContainer>
                 </Scrollbar>
             </Card>
-
-            <Menu
-                open={Boolean(open)}
-                anchorEl={open}
-                onClose={handleCloseMenu}
-                anchorOrigin={{ vertical: 'top', horizontal: 'left' }}
-                transformOrigin={{ vertical: 'top', horizontal: 'right' }}
-                // Migration vers slotProps pour la compatibilité MUI v6/v7+
-                slotProps={{
-                    paper: {
-                        sx: {
-                            p: 1,
-                            width: 140,
-                            '& .MuiMenuItem-root': {
-                                px: 1,
-                                typography: 'body2',
-                                borderRadius: 0.75,
-                                gap: 1.5, // Espace constant entre l'icône et le texte
-                            },
-                        },
-                    },
-                }}
-            >
-                <MenuItem
-                    sx={{ color: 'error.main' }}
-                    onClick={() => {
-                        setDialogOpen(true);
-                        handleCloseMenu();
-                    }}
-                >
-                    <Iconify icon={'eva:trash-2-outline'} />
-                    Supprimer
-                </MenuItem>
-            </Menu>
 
             <Dialog open={dialogOpen} onClose={() => setDialogOpen(false)}>
                 <DialogTitle>Supprimer ?</DialogTitle>

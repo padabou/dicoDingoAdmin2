@@ -727,7 +727,7 @@ const Article = () => {
                   </div>
                   <div style={{cursor: 'pointer', color: '#e40c0c'}} className="blog_content_niv-1 col-auto"
                        onClick={() => removeSubContent([index])} title={'Supprimer le paragraphe'}>
-                    <Iconify icon={'eva:close-circle-outline'} sx={{mr: 2}} title={'Supprimer le paragraphe'}/>
+                    <Iconify icon={'eva:trash-2-outline'} sx={{mr: 2}} title={'Supprimer le paragraphe'}/>
                   </div>
                 </div>
                 <div className="row">
@@ -794,7 +794,7 @@ const Article = () => {
                               </div>
                               <div style={{cursor: 'pointer', color: '#e40c0c'}} className="blog_content_niv-2 col-1"
                                    onClick={() => removeSubContent([index, subIndex])}>
-                                <Iconify icon={'eva:close-circle-outline'} sx={{mr: 2}}
+                                <Iconify icon={'eva:trash-2-outline'} sx={{mr: 2}}
                                          title={'Supprimer le paragraphe'}/>
                               </div>
                             </div>
@@ -868,7 +868,7 @@ const Article = () => {
                                             <div style={{cursor: 'pointer', color: '#e40c0c'}}
                                                  onClick={() => removeSubContent([index, subIndex, subSubIndex])}
                                             >
-                                              <Iconify icon={'eva:close-circle-outline'} sx={{mr: 2}}
+                                              <Iconify icon={'eva:trash-2-outline'} sx={{mr: 2}}
                                                        title={'Supprimer le paragraphe'}/>
                                             </div>
                                           </div>

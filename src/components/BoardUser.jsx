@@ -4,8 +4,6 @@ import {
   Card,
   Table,
   Stack,
-  Menu,
-  MenuItem,
   Checkbox,
   TableRow,
   TableBody,
@@ -29,7 +27,6 @@ import { useNavigate } from "react-router-dom";
 
 const BoardUser = () => {
   const [list, setList] = useState([]);
-  const [open, setOpen] = useState(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editId, setEditId] = useState(0);
   const [editLabel, setEditLAbel] = useState("");
@@ -37,7 +34,7 @@ const BoardUser = () => {
   const [selected, setSelected] = useState([]);
   const [orderBy, setOrderBy] = useState("name");
   const [searchValue, setSearchValue] = useState("");
-  const [userInfo, setUserInfo] = useState("");
+  const navigate = useNavigate();
 
   const handleFilterByName = (event) => {
     event.preventDefault();
@@ -62,15 +59,14 @@ const BoardUser = () => {
     setSearchValue(event.target.value);
   };
 
-  const handleOpenMenu = (event, id, list) => {
-    setUserInfo(list);
-    setEditId(id);
-    setOpen(event.currentTarget);
-    setEditLAbel(`${list.username}, ${list.email}`);
+  const openDeleteDialog = (row) => {
+    setEditId(row.id);
+    setEditLAbel(`${row.username}, ${row.email}`);
+    setDialogOpen(true);
   };
 
-  const handleCloseMenu = () => {
-    setOpen(null);
+  const openEdit = (row) => {
+    navigate(`/user/${row.id}`, { state: row });
   };
 
   const handleSelectAllClick = (event) => {
@@ -88,17 +84,10 @@ const BoardUser = () => {
     { id: "" },
   ];
 
-  const navigate = useNavigate();
-
-  const handleRedirect = () => {
-    navigate(`/user/${editId}`, { state: userInfo });
-  };
-
   const handleDelete = () => {
     UserService.deleteUser(editId).then(()=>{
       setList(list.filter(item => item.id !== editId));
     });
-    setOpen(null);
     setDialogOpen(false);
   };
 
@@ -160,14 +149,15 @@ const BoardUser = () => {
                       </TableCell>
 
                       <TableCell align="right">
+                        <IconButton onClick={() => openEdit(list)} aria-label="edit">
+                          <Iconify icon="eva:edit-fill" />
+                        </IconButton>
                         <IconButton
-                          size="large"
-                          color="inherit"
-                          onClick={(event) =>
-                            handleOpenMenu(event, list.id, list)
-                          }
+                          onClick={() => openDeleteDialog(list)}
+                          aria-label="delete"
+                          color="error"
                         >
-                          <Iconify icon={"eva:more-vertical-fill"} />
+                          <Iconify icon="eva:trash-2-outline" />
                         </IconButton>
                       </TableCell>
                     </TableRow>
@@ -179,50 +169,7 @@ const BoardUser = () => {
         </Card>
       </Container>
 
-      <Menu
-          open={Boolean(open)}
-          anchorEl={open}
-          onClose={handleCloseMenu}
-          anchorOrigin={{ vertical: "top", horizontal: "left" }}
-          transformOrigin={{ vertical: "top", horizontal: "right" }}
-          // Utilisation de slotProps pour la conformité MUI v6/v7+
-          slotProps={{
-            paper: {
-              sx: {
-                p: 1,
-                width: 140,
-                "& .MuiMenuItem-root": {
-                  px: 1,
-                  typography: "body2",
-                  borderRadius: 0.75,
-                  gap: 1.5, // Gestion propre de l'espace icône/texte
-                },
-              },
-            },
-          }}
-      >
-        <MenuItem
-            onClick={() => {
-              handleRedirect();
-              handleCloseMenu();
-            }}
-        >
-          <Iconify icon={"eva:edit-fill"} />
-          Edit
-        </MenuItem>
-
-        <MenuItem
-            sx={{ color: "error.main" }}
-            onClick={() => {
-              setDialogOpen(true);
-              handleCloseMenu();
-            }}
-        >
-          <Iconify icon={"eva:trash-2-outline"} />
-          Delete
-        </MenuItem>
-      </Menu>
-      <Dialog open={dialogOpen}>
+      <Dialog open={dialogOpen} onClose={() => setDialogOpen(false)}>
         <DialogTitle id="alert-dialog-title">Supprimer ?</DialogTitle>
         <DialogContent>
           <DialogContentText id="alert-dialog-description">

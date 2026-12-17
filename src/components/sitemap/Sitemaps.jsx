@@ -5,10 +5,8 @@ import {
     Card,
     Table,
     Paper,
-    Menu,
     Checkbox,
     TableRow,
-    MenuItem,
     TableBody,
     TableCell,
     Container,
@@ -60,7 +58,6 @@ const applySortFilter = (array, comparator, query) => {
 const Sitemaps = () => {
     const [searchParams] = useSearchParams();
     const [list, setList] = useState([]);
-    const [open, setOpen] = useState(null);
     const [dialogOpen, setDialogOpen] = useState(false);
     const [editId, setEditId] = useState(0);
     const [editLabel, setEditLabel] = useState("");
@@ -110,14 +107,10 @@ const Sitemaps = () => {
 
     const isNotFound = !filteredItems.length && !!filterName;
 
-    const handleOpenMenu = (event, id, label) => {
+    const openDeleteDialog = (id, label) => {
         setEditId(id);
         setEditLabel(label);
-        setOpen(event.currentTarget);
-    };
-
-    const handleCloseMenu = () => {
-        setOpen(null);
+        setDialogOpen(true);
     };
 
     const handleRequestSort = (event, property) => {
@@ -170,7 +163,6 @@ const Sitemaps = () => {
             setSnackbarMessage(`Sitemap entry ${editLabel} deleted.`);
             setSnackbarOpen(true);
         });
-        setOpen(false);
         setDialogOpen(false);
     };
 
@@ -266,8 +258,15 @@ const Sitemaps = () => {
                                                     <Iconify icon={enabled ? 'fluent-color:checkmark-circle-20' : 'fluent-color:dismiss-circle-20'} sx={{mr: 2}}/>
                                                 </TableCell>
                                                 <TableCell align="right">
-                                                    <IconButton size="large" color="inherit" onClick={(event) => handleOpenMenu(event, id, loc)}>
-                                                        <Iconify icon={'eva:more-vertical-fill'}/>
+                                                    <IconButton onClick={() => navigate(`/sitemap/${id}`)} aria-label="edit">
+                                                        <Iconify icon="eva:edit-fill" />
+                                                    </IconButton>
+                                                    <IconButton
+                                                        onClick={() => openDeleteDialog(id, loc)}
+                                                        aria-label="delete"
+                                                        color="error"
+                                                    >
+                                                        <Iconify icon="eva:trash-2-outline" />
                                                     </IconButton>
                                                 </TableCell>
                                             </TableRow>
@@ -300,51 +299,6 @@ const Sitemaps = () => {
                     </Scrollbar>
                 </Card>
             </Container>
-
-            <Menu
-                open={Boolean(open)}
-                anchorEl={open}
-                onClose={handleCloseMenu}
-                anchorOrigin={{ vertical: 'top', horizontal: 'left' }}
-                transformOrigin={{ vertical: 'top', horizontal: 'right' }}
-                // Migration vers slotProps (MUI v6/v7+)
-                slotProps={{
-                    paper: {
-                        sx: {
-                            p: 1,
-                            width: 140,
-                            '& .MuiMenuItem-root': {
-                                px: 1,
-                                typography: 'body2',
-                                borderRadius: 0.75,
-                                gap: 1.5, // Espace moderne entre icône et texte
-                            },
-                        },
-                    },
-                }}
-            >
-                <MenuItem
-                    sx={{ color: 'primary.main' }}
-                    onClick={() => {
-                        navigate(`/sitemap/${editId}`);
-                        handleCloseMenu();
-                    }}
-                >
-                    <Iconify icon={'eva:edit-fill'} />
-                    Edit
-                </MenuItem>
-
-                <MenuItem
-                    sx={{ color: 'error.main' }}
-                    onClick={() => {
-                        setDialogOpen(true);
-                        handleCloseMenu();
-                    }}
-                >
-                    <Iconify icon={'eva:trash-2-outline'} />
-                    Delete
-                </MenuItem>
-            </Menu>
 
             <Dialog open={dialogOpen} onClose={() => setDialogOpen(false)}>
                 <DialogTitle>Supprimer ?</DialogTitle>
