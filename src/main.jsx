@@ -27,6 +27,8 @@ import "bootstrap/dist/css/bootstrap.min.css";
 import Messages from "./components/contact/Messages.jsx";
 import Export from "./components/export/Export.jsx";
 import KeywordLinks from "./components/keywordlink/KeywordLinks.jsx";
+import Hubs from "./components/hub/Hubs.jsx";
+import Hub from "./components/hub/Hub.jsx";
 
 createRoot(document.getElementById("root")).render(
   <BrowserRouter basename={import.meta.env.VITE_APP_BASENAME}>
@@ -49,6 +51,9 @@ createRoot(document.getElementById("root")).render(
               <Route path="/type/create" element={<TypeCreate />} />
               <Route path="/type/:id" element={<Type />} />
               <Route path="/types" element={<Types />} />
+              <Route path="/hubs" element={<Hubs />} />
+              <Route path="/hub/create" element={<Hub key="create" />} />
+              <Route path="/hub/:id" element={<Hub />} />
               <Route path="/sitemap/create" element={<Sitemap />} />
               <Route path="/sitemap/:id" element={<Sitemap />} />
               <Route path="/sitemaps" element={<Sitemaps />} />
