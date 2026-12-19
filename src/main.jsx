@@ -29,6 +29,7 @@ import Export from "./components/export/Export.jsx";
 import KeywordLinks from "./components/keywordlink/KeywordLinks.jsx";
 import Hubs from "./components/hub/Hubs.jsx";
 import Hub from "./components/hub/Hub.jsx";
+import Glossary from "./components/glossary/Glossary.jsx";
 
 createRoot(document.getElementById("root")).render(
   <BrowserRouter basename={import.meta.env.VITE_APP_BASENAME}>
@@ -54,6 +55,7 @@ createRoot(document.getElementById("root")).render(
               <Route path="/hubs" element={<Hubs />} />
               <Route path="/hub/create" element={<Hub key="create" />} />
               <Route path="/hub/:id" element={<Hub />} />
+              <Route path="/glossary" element={<Glossary />} />
               <Route path="/sitemap/create" element={<Sitemap />} />
               <Route path="/sitemap/:id" element={<Sitemap />} />
               <Route path="/sitemaps" element={<Sitemaps />} />

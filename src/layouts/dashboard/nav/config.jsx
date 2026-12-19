@@ -44,6 +44,11 @@ const navConfig = [
     icon: icon('ic_blog'),
   },
   {
+    title: 'Glossaire',
+    path: '/glossary',
+    icon: icon('ic_blog'),
+  },
+  {
     title: 'Liens keywords',
     path: '/keyword-links',
     icon: icon('ic_blog'),
